@@ -1,0 +1,13 @@
+body { margin: 0; }
+#app, .admin-shell { min-height: 100vh; }
+.brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 10px; border-radius: 8px; background: #0d6efd; color: white; font-size: 14px; font-weight: 700; }
+.dashboard-symbol { position: absolute; top: 12px; right: 18px; font-size: 64px; line-height: 1; opacity: .18; pointer-events: none; }
+.small-box .inner { position: relative; z-index: 1; }
+.login-page { min-height: 100vh; padding: 24px; }
+.login-box { width: 380px; max-width: 100%; }
+.sidebar-backdrop { position: fixed; inset: 0; z-index: 1035; background: rgb(0 0 0 / 45%); border: 0; }
+@media (max-width: 991.98px) {
+  .admin-shell.sidebar-open .app-sidebar { transform: translateX(0); }
+  .app-sidebar { z-index: 1040; }
+  .app-footer { font-size: 12px; }
+}
