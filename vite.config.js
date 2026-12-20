@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -7,10 +8,17 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue()],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
+    },
     server: {
+      port: 5174,
+      strictPort: true,
       proxy: {
         '/api': {
-          target: env.API_PROXY_TARGET || 'http://clothing-store-api.test',
+          target: env.API_PROXY_TARGET || 'http://127.0.0.1',
           changeOrigin: true,
         },
       },
