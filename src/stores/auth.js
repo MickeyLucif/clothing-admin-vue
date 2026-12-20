@@ -1,22 +1,29 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { api } from '../services/api'
+import { resetAbility, updateAbility } from '../libs/ability'
 
 export const useAuthStore = defineStore('auth', () => {
     const token = ref(null)
+    const expiresAt = ref(null)
     const admin = ref(null)
     const loading = ref(false)
     const checkingSession = ref(false)
     const loggingOut = ref(false)
     let sessionRequest = null
-    let refreshRequest = null
+
+    function isExpired() {
+        return typeof expiresAt.value === 'number' && Date.now() >= expiresAt.value
+    }
 
     function isAuthenticated() {
-        return Boolean(token.value)
+        return Boolean(token.value) && !isExpired()
     }
 
     function clearSession() {
         admin.value = null
+        resetAbility()
+        expiresAt.value = null
         token.value = null
     }
 
@@ -24,6 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
         const { data, config } = await api.get('/auth/admin')
         if (token.value && config.headers.Authorization === 'Bearer ' + token.value) {
             admin.value = data
+            updateAbility(data.permissions)
         }
     }
 
@@ -31,39 +39,16 @@ export const useAuthStore = defineStore('auth', () => {
         if (data.tokenType?.toLowerCase() !== 'bearer' || typeof data.accessToken !== 'string' || !data.accessToken.trim()) {
             throw new Error('Сервер вернул некорректный ответ авторизации.')
         }
+        expiresAt.value = Number.isFinite(data.expiresIn) && data.expiresIn > 0
+            ? Date.now() + data.expiresIn * 1000
+            : null
         token.value = data.accessToken
     }
 
-    function refreshToken() {
-        if (refreshRequest) return refreshRequest
-        if (!token.value) return Promise.reject(new Error('Сессия завершена. Войдите снова.'))
-
-        const previousToken = token.value
-        refreshRequest = (async () => {
-            try {
-                const { data } = await api.post('/auth/refresh', null, {
-                    skipAuth: true,
-                    headers: { Authorization: 'Bearer ' + previousToken },
-                })
-                if (token.value !== previousToken) throw new Error('Сессия была изменена.')
-                saveToken(data)
-                return token.value
-            } catch (error) {
-                if (token.value === previousToken) {
-                    const status = error.response?.status
-                    if (status === 401 || status === 403) {
-                        clearSession()
-                    }
-                }
-                throw error
-            }
-        })().finally(() => { refreshRequest = null })
-
-        return refreshRequest
-    }
-
+    // There is no refresh endpoint: an expired token ends the session and
+    // the router sends the admin back to the login page.
     async function ensureAccessToken() {
-        if (refreshRequest) await refreshRequest
+        if (token.value && isExpired()) clearSession()
         if (!token.value) throw new Error('Сессия завершена. Войдите снова.')
         return token.value
     }
@@ -95,7 +80,6 @@ export const useAuthStore = defineStore('auth', () => {
         loading.value = true
         clearSession()
         try {
-            if (refreshRequest) await refreshRequest.catch(() => {})
             const { data } = await api.post('/auth/login', credentials, { skipAuth: true })
             saveToken(data)
             await fetchAdmin()
@@ -113,7 +97,7 @@ export const useAuthStore = defineStore('auth', () => {
         loggingOut.value = true
         let reason = 'logout'
         try {
-            if (token.value) await api.post('/auth/logout', null, { skipRefresh: true })
+            if (isAuthenticated()) await api.post('/auth/logout')
         } catch (error) {
             if (error.response?.status !== 401) reason = 'logout-failed'
         } finally {
@@ -126,12 +110,12 @@ export const useAuthStore = defineStore('auth', () => {
     return {
         token, admin, loading, checkingSession, loggingOut,
         isAuthenticated, clearSession, ensureSession,
-        fetchAdmin, login, logout, refreshToken, ensureAccessToken,
+        expiresAt, fetchAdmin, login, logout, ensureAccessToken,
     }
 }, {
     persist: {
         key: 'clothing-store-admin-auth',
         storage: localStorage,
-        pick: ['token'],
+        pick: ['token', 'expiresAt'],
     },
 })
