@@ -2,7 +2,7 @@
 import {ref} from "vue";
 import ucFirst from "../../libs/uc-first.js";
 
-defineEmits(['create', 'update:query'])
+defineEmits(['create', 'update:query', 'update:active-role'])
 
 const props = defineProps({
   query: {
@@ -20,12 +20,12 @@ const props = defineProps({
   error: {
     type: String,
     default: ''
+  },
+  activeRole: {
+    type: String
   }
 });
-const selectedRole = ref(1);
-const handleClickRole = (id) => {
-  selectedRole.value = id
-}
+
 </script>
 
 <template>
@@ -51,8 +51,8 @@ const handleClickRole = (id) => {
       <p v-else-if="props.error" class="alert alert-danger mb-0" role="alert">{{ props.error }}</p>
       <p v-else-if="!props.roles.length" class="text-body-secondary text-center py-4 mb-0">Ролей пока нет</p>
       <ul v-else class="list-group list-group-flush">
-        <li :key="role.id" v-for="role in props.roles" class="list-group-item p-0 border-0" @click="() => handleClickRole(role.id)">
-          <button type="button" class="list-group-item list-group-item-action d-flex align-items-center rounded role-item " :class="{active:selectedRole === role.id}" aria-current="true">
+        <li :key="role.id" v-for="role in props.roles" class="list-group-item p-0 border-0" @click="$emit('update:active-role', role.slug)">
+          <button type="button" class="list-group-item list-group-item-action d-flex align-items-center rounded role-item " :class="{active:activeRole === role.slug}" aria-current="true">
             <span class="flex-grow-1 d-flex align-items-center flex-wrap gap-2 text-start">
               <span class="fw-semibold">{{ role.name }}</span>
               <span class="badge rounded-pill text-bg-light border fw-normal" title="Guard">{{ ucFirst(role.guard) }}</span>
