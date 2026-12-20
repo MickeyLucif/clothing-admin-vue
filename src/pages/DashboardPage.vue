@@ -1,7 +1,7 @@
 <template>
   <h1 class="fs-3 mb-3">Дашборд</h1>
   <div class="row g-4">
-    <div class="col-12 col-md-6 col-xl-4">
+    <div class="col-12 col-md-6 col-xl-4" v-if="$can('view', 'products')">
       <div class="small-box text-bg-primary">
         <div class="inner py-4">
           <h2 class="h3 fw-bold">Продукты</h2>
