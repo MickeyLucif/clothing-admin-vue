@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || '/api/admin',
+    baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1/admin',
     timeout: 15000,
     headers: { Accept: 'application/json' },
 })
@@ -15,25 +15,22 @@ export function configureAuthInterceptors(auth) {
         return config
     })
 
+    // A 401 on a request sent with the current token means it expired or was
+    // revoked; there is no refresh endpoint, so the session simply ends.
     api.interceptors.response.use(
         (response) => response,
-        async (error) => {
-            if (error.response?.status !== 401) throw error
-
+        (error) => {
             const request = error.config
-            if (request.skipAuth || request.skipRefresh) throw error
-
-            const currentToken = 'Bearer ' + auth.token
-            if (!auth.token || request.headers.Authorization !== currentToken) throw error
-
-            if (request.authRetried) {
+            if (
+                error.response?.status === 401
+                && request
+                && !request.skipAuth
+                && auth.token
+                && request.headers?.Authorization === 'Bearer ' + auth.token
+            ) {
                 auth.clearSession()
-                throw error
             }
-
-            request.authRetried = true
-            await auth.refreshToken()
-            return api(request)
+            throw error
         },
     )
 }

@@ -1,0 +1,46 @@
+{
+  "dashboard": {
+    "name": "Панель управления",
+    "description": "Обзор работы магазина"
+  },
+  "roles": {
+    "name": "Роли",
+    "description": "Роли пользователей"
+  },
+  "permissions": {
+    "name": "Права доступа",
+    "description": "Разрешения для ролей"
+  },
+  "categories": {
+    "name": "Категории",
+    "description": "Каталог категорий"
+  },
+  "products": {
+    "name": "Продукты",
+    "description": "Ассортимент магазина"
+  },
+  "attributes": {
+    "name": "Атрибуты",
+    "description": "Характеристики товаров"
+  },
+  "orders": {
+    "name": "Заказы",
+    "description": "Заказы покупателей"
+  },
+  "users": {
+    "name": "Пользователи",
+    "description": "Учётные записи пользователей"
+  },
+  "managers": {
+    "name": "Менеджеры",
+    "description": "Учётные записи менеджеров"
+  },
+  "payments": {
+    "name": "Платежи",
+    "description": "Оплаты заказов"
+  },
+  "notifications": {
+    "name": "Уведомления",
+    "description": "Оповещения пользователей"
+  }
+}

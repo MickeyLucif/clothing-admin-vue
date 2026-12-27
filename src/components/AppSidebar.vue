@@ -14,9 +14,14 @@
               <span>Дашборд</span>
             </RouterLink>
           </li>
-          <li class="nav-item">
+          <li v-if="$can('view', 'roles')" class="nav-item">
             <RouterLink to="/roles" class="nav-link" exact-active-class="active">
               <span>Роли</span>
+            </RouterLink>
+          </li>
+          <li v-if="$can('view', 'managers')" class="nav-item">
+            <RouterLink to="/managers" class="nav-link" exact-active-class="active">
+              <span>Менеджеры</span>
             </RouterLink>
           </li>
         </ul>
