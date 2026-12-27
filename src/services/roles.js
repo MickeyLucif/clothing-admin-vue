@@ -5,15 +5,15 @@ export async function getRoles(q = '') {
   return data
 }
 
-export async function getPermissions(role){
-  const {data} = await api.get(`/roles/permissions?role=${role}`)
+export async function getRole(slug) {
+  const { data } = await api.get(`/roles/${encodeURIComponent(slug)}`)
   return data
 }
 
-export async function updateRole(activeRole, roleName, permissions){
-  const {data} = await api.patch(`/roles/${activeRole}`,{
+export async function updateRole(slug, roleName, permissions) {
+  const { data } = await api.patch(`/roles/${encodeURIComponent(slug)}`, {
     name: roleName,
-    permissions
+    permissions,
   })
   return data
 }
