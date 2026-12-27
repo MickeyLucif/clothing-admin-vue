@@ -36,6 +36,7 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.role-dialog { padding: 0; border: 0; border-radius: 8px; width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 48px); }
+/* Bootstrap sets these on .modal, which a <dialog> does not use. */
+.role-dialog { --bs-modal-padding: 1rem; --bs-modal-header-padding: 1rem 1rem; --bs-modal-footer-gap: 0.5rem; padding: 0; border: 0; border-radius: 8px; width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 48px); }
 .role-dialog::backdrop { background: rgb(0 0 0 / 50%); }
 </style>
